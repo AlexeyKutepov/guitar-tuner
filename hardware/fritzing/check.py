@@ -8,14 +8,49 @@ from zipfile import ZipFile
 EXPECTED = {
     'U1.3V3 U2.VDD', 'U1.GND U2.GND', 'U2.GND U2.L/R',
     'U1.18 U2.SCK', 'U1.19 U2.WS', 'U1.20 U2.SD',
-    'U1.VBUS U3.VBUS', 'U1.USB_GND U3.USB_GND',
-    'SW1.1 U3.EN', 'SW1.2 U3.GND', 'B1.BAT+ U3.JST_P', 'B1.BAT- U3.JST_N',
+    'U1.VBUS U4.VOUT+', 'U1.USB_GND U4.VOUT-',
+    'SW1.A1 U4.VIN+', 'SW1.A2 U3.OUT+', 'U3.OUT- U4.VIN-',
+    'J2.L+ U3.B+', 'J2.L- U3.B-', 'B1.BAT+ J2.P+', 'B1.BAT- J2.P-',
 }
 BUSES = {
     'U1': [{'GND', 'USB_GND'}, {'VBUS', '5V'}],
-    'U3': [{'GND', 'GND1', 'GND2', 'USB_GND', 'JST_N'},
-           {'VBUS', '5V'}, {'JST_P', 'BAT'}],
+    'U3': [{'IN-', 'OUT-'}, {'B+', 'OUT+'}],
+    'U4': [{'VIN-', 'VOUT-'}],
+    'J2': [{'L+', 'P+'}, {'L-', 'P-'}],
 }
+
+
+def check_power(pairs, on):
+    """Check static wiring only. Do not model converters or protection MOSFETs."""
+    nets = defaultdict(set)
+    for pair in pairs:
+        a, b = pair.split()
+        nets[a].add(b)
+        nets[b].add(a)
+    for ref, groups in BUSES.items():
+        for group in groups:
+            contacts = {ref + '.' + name for name in group}
+            for pin in contacts:
+                nets[pin].update(contacts)
+    contact = 'SW1.A1' if on else 'SW1.A3'
+    nets['SW1.A2'].add(contact)
+    nets[contact].add('SW1.A2')
+
+    def net(start):
+        seen, todo = set(), {start}
+        while todo:
+            pin = todo.pop()
+            seen.add(pin)
+            todo.update(nets[pin] - seen)
+        return seen
+
+    battery = net('B1.BAT+')
+    assert ('U4.VIN+' in battery) == on
+    assert net('B1.BAT-') == {'B1.BAT-', 'J2.P-', 'J2.L-', 'U3.B-'}
+    assert {'U4.VIN-', 'U3.OUT-', 'U1.USB_GND', 'U2.L/R'} <= net('U2.GND')
+    assert not (net('U2.GND') & battery)
+    assert net('U1.VBUS') == {'U1.VBUS', 'U1.5V', 'U4.VOUT+'}
+    assert net('U1.3V3') == {'U1.3V3', 'U2.VDD'}
 
 
 def check(archive, instances, view):
@@ -58,10 +93,12 @@ def check(archive, instances, view):
                 other = 'connector1' if pin == 'connector0' else 'connector0'
                 [(idx, pin)] = edges[idx, other]
             pairs.append(' '.join(sorted([name, pads[idx, pin]])))
-    assert used == wires and len(pads) == 43
+    assert used == wires and len(pads) == 48
     assert set(pairs) == EXPECTED, set(pairs) ^ EXPECTED
     assert all(pairs.count(pair) == 2 for pair in EXPECTED)
-    print(f'{view}: {len(pads)} contacts, {len(wires)} segments, 12 links OK')
+    for on in (False, True):
+        check_power(pairs, on)
+    print(f'{view}: {len(pads)} contacts, {len(wires)} segments, {len(EXPECTED)} links, switch ON/OFF OK')
 
 
 if __name__ == '__main__':
