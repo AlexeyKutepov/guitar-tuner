@@ -8,7 +8,7 @@ from zipfile import ZipFile
 EXPECTED = {
     'U1.3V3 U2.VDD', 'U1.GND U2.GND', 'U2.GND U2.L/R',
     'U1.18 U2.SCK', 'U1.19 U2.WS', 'U1.20 U2.SD',
-    'U1.VBUS U4.VOUT+', 'U1.USB_GND U4.VOUT-',
+    'SW1.B1 U4.VOUT+', 'SW1.B2 U1.5V', 'U1.GND U4.VOUT-',
     'SW1.A1 U4.VIN+', 'SW1.A2 U3.OUT+', 'U3.OUT- U4.VIN-',
     'J2.L+ U3.B+', 'J2.L- U3.B-', 'B1.BAT+ J2.P+', 'B1.BAT- J2.P-',
 }
@@ -32,9 +32,12 @@ def check_power(pairs, on):
             contacts = {ref + '.' + name for name in group}
             for pin in contacts:
                 nets[pin].update(contacts)
-    contact = 'SW1.A1' if on else 'SW1.A3'
-    nets['SW1.A2'].add(contact)
-    nets[contact].add('SW1.A2')
+    # Both poles move together. A3 and B3 have no external connections.
+    for pole in ('A', 'B'):
+        common = f'SW1.{pole}2'
+        contact = f'SW1.{pole}{1 if on else 3}'
+        nets[common].add(contact)
+        nets[contact].add(common)
 
     def net(start):
         seen, todo = set(), {start}
@@ -44,12 +47,24 @@ def check_power(pairs, on):
             todo.update(nets[pin] - seen)
         return seen
 
-    battery = net('B1.BAT+')
-    assert ('U4.VIN+' in battery) == on
+    battery = {'B1.BAT+', 'J2.P+', 'J2.L+', 'U3.B+', 'U3.OUT+', 'SW1.A2'}
+    boost_in = {'SW1.A1', 'U4.VIN+'}
+    boost_out = {'SW1.B1', 'U4.VOUT+'}
+    # VBUS and the 5V header share a rail even with the switch open.
+    board = {'U1.VBUS', 'U1.5V', 'SW1.B2'}
+    if on:
+        assert net('B1.BAT+') == battery | boost_in
+        assert net('U1.VBUS') == board | boost_out
+    else:
+        assert net('B1.BAT+') == battery | {'SW1.A3'}
+        assert net('U4.VIN+') == boost_in
+        assert net('U1.VBUS') == board | {'SW1.B3'}
+        assert net('U4.VOUT+') == boost_out
     assert net('B1.BAT-') == {'B1.BAT-', 'J2.P-', 'J2.L-', 'U3.B-'}
-    assert {'U4.VIN-', 'U3.OUT-', 'U1.USB_GND', 'U2.L/R'} <= net('U2.GND')
-    assert not (net('U2.GND') & battery)
-    assert net('U1.VBUS') == {'U1.VBUS', 'U1.5V', 'U4.VOUT+'}
+    assert net('U2.GND') == {
+        'U1.GND', 'U1.USB_GND', 'U2.GND', 'U2.L/R',
+        'U3.IN-', 'U3.OUT-', 'U4.VIN-', 'U4.VOUT-',
+    }
     assert net('U1.3V3') == {'U1.3V3', 'U2.VDD'}
 
 
