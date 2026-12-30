@@ -5,9 +5,9 @@
 Электронный гитарный тюнер. Проект объединяет документацию по электронике, исходники прошивки и модели деталей для 3D-печати.
 
 - [Контекст и вопросы к прототипу](docs/context.md)
-- [Схема подключения для телефона](hardware/fritzing/tuner.png) · [Fritzing](hardware/fritzing/tuner.fzz)
+- [Монтаж для телефона](hardware/fritzing/tuner.png) · [Электрическая схема](hardware/fritzing/schematic.png) · [Fritzing](hardware/fritzing/tuner.fzz)
 - [Модули и соединения](hardware/README.md)
 - [Прошивка](firmware/README.md)
 - [Модели для печати](models/README.md)
 
-Сейчас в репозитории есть только документация и шаблоны.
+Ревизия 02 включает монтажный проект для Waveshare, INMP441 и PowerBoost 500C. Проверка на физическом макете, прошивка и модели корпуса ещё впереди.
