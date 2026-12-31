@@ -8,7 +8,7 @@
 - [Монтаж для телефона](hardware/fritzing/tuner.png) · [Электрическая схема](hardware/fritzing/schematic.png) · [Fritzing](hardware/fritzing/tuner.fzz)
 - [Модули и соединения](hardware/README.md)
 - [Прошивка](firmware/README.md)
-- [Модели для печати](models/README.md)
+- [Модели для печати](models/v2/README.md)
 
 **Прошивка через USB-C Waveshare (ревизия 04).** Выключите SW1 до подключения ПК. Включайте только после отключения USB. Обе группы кнопки разрывают питание MT3608 на входе и выходе. [Режимы работы и проверка](hardware/README.md).
 
@@ -16,6 +16,6 @@
 
 ## Корпус для 3D-печати
 
-[Компактный корпус 88 × 64 × 23 мм](models/README.md) · [OpenSCAD](models/tuner.scad) · [3MF](models/tuner.3mf) · [Пробник посадки](models/stl/coupon.stl)
+[Корпус 02 · 80 × 60 × 23 мм](models/v2/README.md) · [OpenSCAD](models/v2/tuner.scad) · [3MF](models/v2/tuner.3mf) · [Пробник USB-C](models/v2/stl/ports.stl) · [Первая версия](models/README.md)
 
-[![Корпус тюнера, макет интерфейса](models/images/case.jpg)](models/README.md)
+[![Компактный корпус с верхним портом зарядки](models/v2/images/case.jpg)](models/v2/README.md)
