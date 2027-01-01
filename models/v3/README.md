@@ -1,5 +1,7 @@
 # Корпус 03 · электроника 05
 
+[Компактный корпус 04 с двумя портами справа](../v4/README.md)
+
 [Порты](images/usb.jpg) · [Модель для телефона](tuner-3D.html) · [Пробник](stl/ports.stl) · [3MF для слайсера](tuner.3mf) · [OpenSCAD](tuner.scad) · [Схема](../../hardware/README.md) · [Предыдущая версия](../v2/README.md)
 
 ![Корпус с кнопкой под микрофоном](images/case.jpg)

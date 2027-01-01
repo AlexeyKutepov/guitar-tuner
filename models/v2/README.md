@@ -1,6 +1,6 @@
 # Корпус 02 · электроника 04
 
-[Актуальный корпус 03 для Gaqqee TP5400](../v3/README.md)
+[Актуальный корпус 04 для Gaqqee TP5400](../v4/README.md)
 
 [Посмотреть USB-C](images/usb.jpg) · [Модель для телефона](tuner-3D.html) · [Пробник USB-C](stl/ports.stl) · [3MF для слайсера](tuner.3mf) · [OpenSCAD](tuner.scad) · [Схема](../../hardware/rev04/README.md) · [Первая версия](../README.md)
 
