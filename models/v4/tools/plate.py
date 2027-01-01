@@ -7,8 +7,8 @@ from xml.etree import ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 # Distinct objects let the slicer assign independent materials and settings.
 PLACEMENT = [
-    ('front', 41, 34), ('back', 41, 97), ('rail', 86, 15),
-    ('carrier', 86, 50), ('button', 93, 64), ('socket', 95, 83), ('strap', 95, 96),
+    ('front', 41, 36), ('back', 41, 104), ('rail', 86, 15),
+    ('carrier', 86, 50), ('button', 93, 69), ('socket', 95, 88), ('strap', 95, 101),
 ]
 
 
@@ -41,7 +41,7 @@ def main():
                 tri[i] += x
                 tri[i+1] += y
             plate.extend(pack('<12fH', *tri))
-    (ROOT / 'stl' / 'plate.stl').write_bytes(pack('<80sI', b'Guitar Tuner Rev05 Enclosure04', len(plate)//50) + plate)
+    (ROOT / 'stl' / 'plate.stl').write_bytes(pack('<80sI', b'Guitar Tuner Rev05 Enclosure04.1', len(plate)//50) + plate)
     m = ET.Element('model', unit='millimeter',
                    xmlns='http://schemas.microsoft.com/3dmanufacturing/core/2015/02')
     resources = ET.SubElement(m, 'resources')

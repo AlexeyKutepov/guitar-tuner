@@ -46,8 +46,8 @@ def main(folder):
         m = printed[name] = solid(ROOT / 'stl' / (name + '.stl'), 7 if name == 'plate' else 1)
         assert abs(m.bounding_box()[2]) < 0.001
         print(name, round(m.volume(), 2), 'mm3', flush=True)
-    assert np.allclose(printed['front'].bounding_box(), [-35, -28.5, 0, 35, 28.5, 13.8])
-    assert np.allclose(printed['back'].bounding_box(), [-35, -28.5, 0, 35, 28.5, 10.2])
+    assert np.allclose(printed['front'].bounding_box(), [-35, -31, 0, 35, 31, 13.8])
+    assert np.allclose(printed['back'].bounding_box(), [-35, -31, 0, 35, 31, 10.2])
     plate = printed['plate']
     bom = ['front', 'back', 'strap', 'socket', 'button', 'rail', 'carrier']
     volumes = sorted(printed[name].volume() for name in bom)
@@ -65,13 +65,36 @@ def main(folder):
     for name, output in [('seated_strap', 'strap'), ('seated_socket', 'socket'), ('upper_installed', 'rail'), ('carrier_installed', 'carrier')]:
         assert np.isclose(fixed[name].volume(), printed[output].volume() * bom.count(output), atol=.05)
     total = check(combinations(fixed.items(), 2))
+    # Test the exported parts, independently of the OpenSCAD point list.
+    # A full-size shank must fit the lid, while only its pilot fits the face.
+    screws = from_scad(folder, 'lid_screws', 'lid_screws();', 4)
+    assert np.allclose(screws.bounding_box(), [-33, -29, 4.85, 33, 29, 22.4])
+    total += check([(('lid screws', screws), (k, m)) for k, m in fixed.items() if k != 'front'])
+    for x in (-31, 31):
+        for y in (-27, 27):
+            def gauge(radius, z, height):
+                return md.Manifold.cylinder(height, radius, radius, 48).translate((x, y, z))
+
+            total += check([
+                (('pilot', gauge(.82, 3.25, 10.6)), ('front', fixed['front'])),
+                (('through', gauge(1.2, 12.8, 10.2)), ('back', fixed['back'])),
+                (('head', gauge(2.28, 20.86, 2.14)), ('back', fixed['back'])),
+            ])
+            # Continuous plastic around pilot and under screw head.
+            for part, z, h, ro, ri in [('front', 3.25, 9.5, 1.98, .86),
+                                       ('back', 14.1, 6.7, 2.22, 1.27)]:
+                ring = gauge(ro, z, h) - gauge(ri, z, h)
+                assert (ring - fixed[part]).volume() < .0001, (x, y, part)
+    # Probe the gap between the power board and the closest post.
+    clearance = md.Manifold.cube((4.0, .54, 7.8)).translate((28.9, 23.53, 4))
+    total += check([(('below PCB', clearance), (k, fixed[k])) for k in ('front', 'charger')])
     # Insert both boards before bonding the shared lower clamp. Last move is to the right.
     for key, distance, obstacles in [
         ('display', 2.3, ['front']),
         ('charger', 2.4, ['front', 'display', 'upper_installed', 'mic', 'jst', 'seated_socket']),
         ('carrier_installed', 0, ['front', 'display', 'charger', 'upper_installed', 'jst']),
     ]:
-        path = [(-distance, 0, z) for z in np.linspace(13, 0, 27)]
+        path = [(-distance, 0, z) for z in np.linspace(20, 0, 41)]
         if distance:
             path.extend((-t, 0, 0) for t in np.linspace(distance, 0, 25)[1:])
         total += check([((key, fixed[key].translate(offset)), (k, fixed[k]))
@@ -92,14 +115,14 @@ def main(folder):
         assert np.isclose(cap.volume(), printed['button'].volume(), atol=.05)
         total += check([(p, q) for p in (('cap', cap), ('switch', switch)) for q in fixed.items()])
         total += check([(('cap', cap), ('switch', switch))])
-    guard = printed['guard'].rotate((90, 0, 90)).translate((-34, 28.5, -5.2))
+    guard = printed['guard'].rotate((90, 0, 90)).translate((-34, 31, -5.2))
     off = from_scad(folder, 'off', 'seated_button(0);')
     total += check([((key, mesh), ('guard', guard.translate((0, shift, 0))))
                     for shift in range(24)
                     for key, mesh in [('back', fixed['back']), ('front', fixed['front']), ('off', off)]])
     # Rest the assembled shell in the optional feet, using the same basis as desk().
     rad = np.deg2rad(25)
-    offset = (0, 28.5*np.sin(rad), 4+23.7*np.sin(rad)+28.5*np.cos(rad))
+    offset = (0, 31*np.sin(rad), 4+23.7*np.sin(rad)+31*np.cos(rad))
     feet = printed['foot'].rotate((90, 0, 90))
     total += check([((key, fixed[key].rotate((-115, 0, 0)).translate(offset)),
                      ('foot', feet.translate((side*14-5, 0, 0))))

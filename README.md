@@ -6,7 +6,7 @@
 
 - [Монтаж для телефона](hardware/fritzing/tuner.png) · [Электрическая схема](hardware/fritzing/schematic.png) · [Fritzing](hardware/fritzing/tuner.fzz)
 - [Модули, распайка и первый запуск](hardware/README.md)
-- [Корпус 04 · 70 × 57 × 23 мм](models/v4/README.md) · [Компоновка](models/v4/images/layout.jpg) · [Порты](models/v4/images/usb.jpg)
+- [Корпус 04.1 · 70 × 62 × 23 мм](models/v4/README.md) · [Угловое крепление](models/v4/images/rear.jpg) · [Компоновка](models/v4/images/layout.jpg) · [Порты](models/v4/images/usb.jpg)
 - [OpenSCAD](models/v4/tuner.scad) · [3MF](models/v4/tuner.3mf) · [Пробник портов](models/v4/stl/ports.stl) · [Автономная 3D-модель](models/v4/tuner-3D.html)
 - [Контекст](docs/context.md) · [План прошивки](firmware/README.md)
 

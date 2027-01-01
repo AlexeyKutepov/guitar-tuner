@@ -1,8 +1,8 @@
-<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Гитарный тюнер • Корпус 04</title>
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Гитарный тюнер • Корпус 04.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e6edf0;color:#142e40;font:16px system-ui;display:flex;flex-flow:column;height:100dvh;overflow:hidden}header,footer{max-width:960px;width:100%;margin:auto;padding:16px 20px}b{letter-spacing:.15em;font-size:12px}h1{font-size:clamp(22px,4vw,36px);margin:7px 0}main{flex:1;min-height:0;position:relative;background:radial-gradient(closest-side,#fff,transparent)}canvas{width:100%;height:100%;touch-action:none;cursor:grab}nav{display:flex;flex-wrap:wrap;gap:6px}button{background:white;border:0;border-radius:22px;font:600 14px system-ui;padding:9px 13px;color:inherit;cursor:pointer}button.sel{background:#173449;color:white}label{display:flex;align-items:center;gap:14px;font-size:14px;margin:12px 0}input{accent-color:#e05a24;flex:1;width:90px}p{font-size:13px;margin:0;color:#3e5868}#msg{min-height:2.7em}#err{position:absolute;top:10%;left:10%}
-</style><header><b>GUITAR TUNER　 /　 REV 05　 /　 КОРПУС 04</b><h1>Корпус тюнера</h1><p>70 × 57 × 23 мм　 ·　 Вращайте модель пальцем или мышью</p></header>
-<main><canvas></canvas><div id="err"></div></main><footer><nav><button>Корпус</button><button>Внутри</button><button>Крышка</button><button>Сборка</button><button>На столе</button><button>Защита</button><button>Порты</button></nav>
+</style><header><b>GUITAR TUNER　 /　 REV 05　 /　 КОРПУС 04.1</b><h1>Корпус тюнера</h1><p>70 × 62 × 23 мм　 ·　 Вращайте модель пальцем или мышью</p></header>
+<main><canvas></canvas><div id="err"></div></main><footer><nav><button>Корпус</button><button>Внутри</button><button>Крышка</button><button>Сборка</button><button>На столе</button><button>Защита</button><button>Порты</button><button>Сзади</button></nav>
 <label>Масштаб<input id="size" type="range" min="60" max="200" value="100"></label>
 <p id="msg"></p></footer>
 <script>
@@ -30,22 +30,22 @@ let mode=0,rx,ry,zoom=1;
 function render(){
  let w=el.width,h=el.height;
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- const s=1.74*Math.min(w/(mode===3?143:87),h/(mode===3?166:85))*zoom;
+ const s=1.74*Math.min(w/(mode===3?160:89),h/(mode===3?184:89))*zoom;
  gl.uniform2f(loc('angle'),rx,ry);gl.uniform2f(loc('scale'),s/w,s/h);
- gl.uniform1f(loc('center'),mode===3?66:mode===4?20:11.5);
+ gl.uniform1f(loc('center'),mode===3?78:mode===4?20:11.5);
  for(const a of shapes){
-  if((mode!==5&&a.name==="guard")||(mode!==4&&a.name==='foot')||(mode===1&&['back','battery'].includes(a.name))||(mode===2&&!['back','battery'].includes(a.name)))continue;
+  if((mode!==5&&a.name==="guard")||(mode!==4&&a.name==='foot')||(mode===1&&['back','battery','lid_screws'].includes(a.name))||(mode===2&&!['back','battery'].includes(a.name)))continue;
   gl.uniform3fv(loc('col'),a.color);gl.uniform1f(loc('z'),mode===3?a.level:0);
   gl.bindBuffer(gl.ARRAY_BUFFER,a.v);gl.vertexAttribPointer(p,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(n,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,a.count);
  }
 }
 const buttons=[...document.querySelectorAll('button')],slider=document.querySelector('#size');
-const info=['Оранжевая кнопка с фиксацией. Для прошивки сначала выключите тюнер и подключите компьютер к порту PC.','Зелёная плата TP5400 под общим прижимом с ESP32. Вид сзади. Размеры оценены по фото ZJYUNJIE v1.0. Провода скрыты.','Крышка изнутри. Защищённый LiPo 1000 мА·ч, габарит до 52 × 34 × 5,5 мм, размещён в отдельном отсеке.','Условное разнесение по высоте. Порядок монтажа и крепёж описаны в README.','Дополнительно напечатайте две опоры. Наклон экрана к вертикали 25°.','Наденьте скобу снизу на выключенный тюнер перед подключением USB. Она закрывает кнопку от случайного нажатия.','Справа оба порта. USB-C для ПК 9,44 × 3,66 мм. Micro-B для зарядки 8,30 × 3,40 мм. Вырез CHG требует примерки.'];
-function select(i){mode=i;buttons.forEach((b,j)=>b.className=i===j?'sel':'');[rx,ry]=[[2.68,.37],[.29,.12],[3.3,.29],[1.04,.57],[3.32,.59],[3.57,.51],[3.08,1.19]][i];slider.value=100;zoom=1;document.querySelector('#msg').textContent=info[i];render()}
+const info=['Оранжевая кнопка с фиксацией. Для прошивки сначала выключите тюнер и подключите компьютер к порту PC.','Зелёная плата TP5400 под общим прижимом с ESP32. Вид сзади. Размеры оценены по фото ZJYUNJIE v1.0. Провода скрыты.','Крышка изнутри. Защищённый LiPo 1000 мА·ч, габарит до 52 × 34 × 5,5 мм, размещён в отдельном отсеке.','Условное разнесение по высоте. Порядок монтажа и крепёж описаны в README.','Дополнительно напечатайте две опоры. Наклон экрана к вертикали 25°.','Наденьте скобу снизу на выключенный тюнер перед подключением USB. Она закрывает кнопку от случайного нажатия.','Справа оба порта. USB-C для ПК 9,44 × 3,66 мм. Micro-B для зарядки 8,30 × 3,40 мм. Вырез CHG требует примерки.','В каждом углу винт Ø2 × 16 мм. Центры в 4 мм от краёв, расстояния между осями 62 × 54 мм. Затягивайте крест-накрест.'];
+function select(i){mode=i;buttons.forEach((b,j)=>b.className=i===j?'sel':'');[rx,ry]=[[2.68,.37],[.29,.12],[3.3,.29],[1.04,.57],[3.32,.59],[3.57,.51],[3.08,1.19],[.11,-.06]][i];slider.value=100;zoom=1;document.querySelector('#msg').textContent=info[i];render()}
 buttons.forEach((b,i)=>b.onclick=()=>select(i));slider.oninput=()=>{zoom=slider.value/100;render()};
 let drag=null;
 el.onpointerdown=e=>{drag=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};
 el.onpointermove=e=>{if(!drag)return;ry-=(e.clientX-drag[0])*.009;rx+=(e.clientY-drag[1])*.009;drag=[e.clientX,e.clientY];render()};
 el.onlostpointercapture=()=>drag=null;el.onwheel=e=>{e.preventDefault();slider.value=zoom*100-e.deltaY*.09;slider.oninput()};
-new ResizeObserver(()=>{let k=Math.min(devicePixelRatio,2);el.width=el.clientWidth*k;el.height=el.clientHeight*k;render()}).observe(el);select(0)
+new ResizeObserver(()=>{let k=Math.min(devicePixelRatio,2);el.width=el.clientWidth*k;el.height=el.clientHeight*k;render()}).observe(el);select(location.hash==="#back"?7:0)
 </script></html>

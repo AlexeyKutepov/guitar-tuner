@@ -1,4 +1,4 @@
-// Guitar tuner | electronics rev 05 | enclosure 04 | millimetres
+// Guitar tuner | electronics rev 05 | enclosure 04.1 | millimetres
 // F5 for assembly. Export individual parts with F6 or tools/build.py.
 part="exploded"; // [exploded,assembly,inside,face,hardware,guarded,desk,front,back,button,strap,socket,rail,carrier,plate,coupon,ports,foot,guard]
 // XY seen from inside the face, looking at the PCB backs. +Y is the bottom edge.
@@ -32,9 +32,18 @@ key_d = 2.4;
 press = 0;           // [0:0.1:2.6]
 $fn = $preview ? 32 : 56;
 e=0.02;
-W=70; H=57; R=3.0; D=23; wall=1.9; floor_z=2; split=12.8;
-X=15.36; Y=-10.40; sx=-24; sy=16.15; mx=-24; my=-10.4;
-power_y=16;
+W=70; H=62; R=3.0; D=23; wall=1.9; floor_z=2; split=12.8;
+// Preserve both boards' offsets from the top. Add 5 mm below U3.
+X=15.36; Y=-H/2+18.1; sx=-24; sy=16.15; mx=-24; my=Y;
+power_y=Y+26.4;
+edge_inset=4;
+post_x=W/2-edge_inset; post_y=H/2-edge_inset;
+boss_d=5.8;
+lid_screw_l=16;
+head_depth=2.15;
+tip_z=D-head_depth-lid_screw_l;
+assert(post_y-boss_d/2-power_y-board_w/2>=.5,"Leave clearance at the battery input corner");
+assert(tip_z>=3.7 && split-tip_z>=5);
 module rotate_supply(){at(W/2-edge_setback-board_l/2,power_y)rotate([0,0,90])children();}
 u3_z=usb_chg_z+chg_h/2;
 port_inset=edge_setback-chg_overhang;
@@ -44,7 +53,7 @@ assert(abs(usb_dx)<=6 && chg_pcb>=.8 && chg_pcb<=1.8);
 module leds(){if(led_d>0)for(x=led_x)rotate_supply()at(x,-board_l/2+led_y)children();}
 // Protected 1S 1000 mAh, overall envelope INCLUDING pouch tabs and PCM.
 cell_w=52; cell_h=34; cell_t=5.5;
-cell_x=0; cell_y=-8.9; cell_z=D-floor_z-0.5-cell_t;
+cell_x=0; cell_y=Y+1.5; cell_z=D-floor_z-0.5-cell_t;
 assert(cell_z>=lip_z+rail_t+1.55+1,"Leave 1 mm over screw heads");
 assert(cell_y-cell_h/2>=-H/2+wall+.4 && cell_y+cell_h/2<=8.2);
 assert(abs(cell_x)+cell_w/2<=26);
@@ -64,7 +73,10 @@ module tube(d,z,t,bore,depth){
   difference(){disk(d,z,t);disk(bore,z+t-depth,depth+e);
     at(0,0,z+t-.38)cylinder(d1=bore,d2=bore+.76,h=.4);}
 }
-module corners(){for(p=[[-30.5,-24],[30.9,-24.55],[-30,24.15],[31.55,2.70]])at(p[0],p[1])children();}
+// One pattern for the pilots, locating pins, lid counterbores and screws.
+module corners(){
+  for(i=[-1,1],j=[-1,1])at(i*post_x,j*post_y)children();
+}
 module rail_points(){for(x=[-.6,19.7],j=[-1,1])at(x,Y+13.25*j)children();}
 module sw_points(){for(i=[-1,1]) at(sx,sy)rotate([0,0,45])at(i*8.15,0)children();}
 module shell(h,bevel=1.6){
@@ -125,14 +137,14 @@ module aperture(){
   // Local inside clearance for the PCB edge and the screen ribbon fold.
   at(33.1,Y)block(1.55,21.1,1.99,6.0);
   at(33.35,Y-.6)block(2.16,13.4,1.99,5.05);
-  at(X+11.15,-22,7.89)rotate([90,0,0])cylinder(d=2.7,h=10);
+  at(X+11.15,-H/2+6.5,7.89)rotate([90,0,0])cylinder(d=2.7,h=10);
   leds()disk(led_d,-e,2.1);
 }
 module face_posts(){
   corners() {
-    // the fourth screw is between USB sockets
+    // Full-height load path at every corner, separate from the electronics.
     difference(){
-      union(){disk(5.8,1.9,split-1.9);disk(4.5,split-.1,1.1);}
+      union(){disk(boss_d,1.9,split-1.9);disk(4.5,split-.1,1.1);}
       disk(pilot,3.2,split+1);
       at(0,0,split+.5)cylinder(d1=pilot,d2=pilot+1,h=.52);
     }
@@ -169,11 +181,9 @@ module carrier_installed(){
     union(){
       at(0,Y+13.25,lip_z)rail(carrier_top-lip_z);
       for(x=[-.6,19.7])at(x,Y+13.25)disk(5.55,lip_z,carrier_top-lip_z);
-      for(x=[4,15])at(x,8.5)block(4.2,10,pad_z,carrier_top-pad_z);
-      at(9.5,16)slab(18,11,1.5,pad_z,carrier_top-pad_z);
+      for(x=[4,15])at(x,power_y-7.5)block(4.2,10,pad_z,carrier_top-pad_z);
+      at(9.5,power_y)slab(18,11,1.5,pad_z,carrier_top-pad_z);
     }
-    // Relief for the lid boss between the two side ports, 0.4 mm radial clearance.
-    at(31.55,2.7)disk(7.5,lip_z-e,4);
     for(x=[-.6,19.7])at(x,Y+13.25){
       disk(2.4,lip_z-e,4);
       disk(4.6,lip_z+rail_t,3);
@@ -302,29 +312,37 @@ module switch_body(travel=press){
 module battery(){
   color("#bdc6c8")at(cell_x,cell_y)slab(cell_w,cell_h,2,cell_z,cell_t);
 }
-module jst(){color("white")at(-12,-10.4)block(7,17,6.45,7);}
+module jst(){color("white")at(-12,Y)block(7,17,6.45,7);}
 module screw_heads(){
  rail_points()disk(4,lip_z+rail_t,1.55);
  sw_points()disk(4,shoulder+2,1.55);
 }
-// Asymmetric pattern. Mirror the post coordinates when laying the lid on its back.
+// Symmetry keeps the bore axes aligned after the lid is flipped.
 module back(){
   h=D-split;
   difference(){
     union(){
       shell(h,.9);
-      mirror([0,1,0])corners()disk(6.7,1.9,h-1.9);
+      corners()disk(6.7,1.9,h-1.9);
       // Removable adhesive on the flat floor, soft restraint at three sides.
       for(x=[-8,8,21]) at(x,-cell_y-cell_h/2-1.4)slab(8,1.4,.65,1.9,2.5);
       for(i=[-1,1]) at(cell_x+i*(cell_w/2+1.4),-cell_y+3)
         slab(1.4,13,.65,1.9,2.5);
     }
-    mirror([0,1,0])corners(){
-      disk(2.5,-e,h+1);disk(4.65,-e,2.15);disk(5.1,h-1.28,1.4);
+    corners(){
+      disk(2.5,-e,h+1);disk(4.65,-e,head_depth+e);disk(5.1,h-1.28,1.4);
     }
   }
 }
 module rear_placed(){at(0,0,D)rotate([180,0,0])back();}
+// 2 x 16 mm screws, 4 x 1.55 heads. Shanks tap into the pilot holes.
+// These are displayed in assembly only, never on a print plate.
+module lid_screws(){
+  corners(){
+    disk(2,tip_z,lid_screw_l+.01);
+    disk(4,D-head_depth,1.55);
+  }
+}
 module electronics(){display();mic();charger();switch_body();battery();jst();}
 module assembly(g,open=false){
   color(face)front();
@@ -337,14 +355,15 @@ module assembly(g,open=false){
   if(!open){
     at(0,0,g*1.35)battery();
     color(base)at(0,0,g*1.85)rear_placed();
+    color("#888888")at(0,0,g*2.85)lid_screws();
   }
 }
 // Actual sidewall section with the same two holes, engraving and spacing.
 module ports(){
   at(-W/2+6,0)difference(){
     union(){
-      at(W/2-6,0)slab(12,53,1.7,0,1.8);
-      at(W/2-wall/2,0)block(wall,51,1.7,split-1.7);
+      at(W/2-6,0)slab(12,58,1.7,0,1.8);
+      at(W/2-wall/2,0)block(wall,56,1.7,split-1.7);
     }
     openings();port_labels();
     at(33.1,Y)block(1.55,21.1,1.99,6);
@@ -405,9 +424,9 @@ module guard(){
 }
 module seated_guard(){at(sx-10,H/2,-5.2)rotate([90,0,90])guard();}
 module plate(){
-  at(41,34)front();at(41,97)back();
+  at(41,36)front();at(41,104)back();
   at(86,15)rail();at(86,50)carrier();
-  at(93,64)button();at(95,83)socket();at(95,96)strap();
+  at(93,69)button();at(95,88)socket();at(95,101)strap();
 }
 if(part=="inside")assembly(0,true);
 else if(part=="face")rotate([180,0,0])assembly(0);
